@@ -77,3 +77,13 @@ node --env-file=.env.admin scripts/deploy-rules.mjs --apply
 ```
 
 A inicialização preserva o preço e os pagamentos existentes. Os dados ficam em `batteries/main` e na subcoleção `payments`; pagamentos são PIX e não entram nos totais das reformas. Depois publique o código atualizado na Vercel, incluindo a API administrativa e as regras de acesso.
+
+## Segurança
+
+A configuração Web do Firebase é pública por natureza e não concede acesso aos dados. Chaves administrativas, senha SMTP e tokens não devem aparecer em variáveis `VITE_`, no Git nem no conteúdo publicado. Veja a [orientação oficial sobre chaves Firebase](https://firebase.google.com/docs/projects/api-keys).
+
+A autenticação usa persistência por sessão da aba. APIs verificam tokens, inclusive revogação, e as operações administrativas exigem administrador ativo no cadastro e no token. O Firestore valida os vínculos e as permissões independentemente da interface; ocultar botões não concede nem revoga acesso ao banco. A proteção contra descoberta de e-mails deve permanecer habilitada no Firebase Authentication.
+
+O build de publicação exige `VITE_APP_MODE=firebase`, emuladores desativados e somente variáveis públicas reconhecidas. A demonstração fica restrita ao servidor local `npm run dev`. O build não gera source maps e bloqueia credenciais privadas identificadas no conteúdo gerado. A publicação aplica Content Security Policy e cabeçalhos de segurança; `.vercelignore` exclui arquivos locais de credenciais e backups.
+
+Para conferir dependências e gerar o build, execute `npm audit` e `npm run build`. As atualizações de código e cabeçalhos só entram em vigor no site após novo deploy; alterações em `firestore.rules` exigem publicação separada das regras.

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import Icon from '../components/Icon.vue'
 import Modal from '../components/Modal.vue'
 import SearchSelect from '../components/SearchSelect.vue'
@@ -27,11 +27,23 @@ async function addBatteryUser() {
     addingBatteryUser.value = false; notify('Usuário adicionado à Bateria.')
   } catch (e) { batteryModalError.value = errorMessage(e) } finally { batteryBusy.value = '' }
 }
-async function saveAccess(member) {
-  if (batteryBusy.value) return
+watch(() => store.members.map(member => [member.id, member.batteryAccess]), members => {
+  for (const [id, access] of members) if (batteryDrafts[id] === access) delete batteryDrafts[id]
+})
+async function saveAccess(member, access) {
+  if (batteryBusy.value || member.role === 'admin' || !['view', 'edit'].includes(access) || access === member.batteryAccess) return
+  batteryDrafts[member.id] = access
   batteryBusy.value = member.id; batteryError.value = ''
-  try { await updateBatteryAccess(member.id, batteryDrafts[member.id] ?? member.batteryAccess ?? 'none'); delete batteryDrafts[member.id]; notify('Permissão atualizada.') }
-  catch (e) { batteryError.value = errorMessage(e) } finally { batteryBusy.value = '' }
+  try { await updateBatteryAccess(member.id, access); if (member.batteryAccess === access) delete batteryDrafts[member.id]; notify('Permissão atualizada.') }
+  catch (e) { delete batteryDrafts[member.id]; batteryError.value = errorMessage(e) } finally { batteryBusy.value = '' }
+}
+const removingBatteryUser = ref(null), batteryRemoveError = ref('')
+function askRemoveBatteryUser(member) { batteryRemoveError.value = ''; removingBatteryUser.value = member }
+async function removeBatteryUser() {
+  if (batteryBusy.value || !removingBatteryUser.value) return
+  batteryBusy.value = removingBatteryUser.value.id; batteryRemoveError.value = ''
+  try { await updateBatteryAccess(removingBatteryUser.value.id, 'none'); delete batteryDrafts[removingBatteryUser.value.id]; removingBatteryUser.value = null; notify('Acesso à Bateria removido.') }
+  catch (e) { batteryRemoveError.value = errorMessage(e) } finally { batteryBusy.value = '' }
 }
 const removing = ref(null)
 const accounts = computed(() => store.members.filter(member => member.active !== false || member.deleting))
@@ -124,10 +136,15 @@ async function confirmRemove() {
         <label>Buscar usuário<input v-model="batterySearch" type="search" placeholder="Nome ou e-mail"/></label>
         <p v-if="batteryError" class="form-error" role="alert">{{ batteryError }}</p>
         <p v-if="!batteryAccounts.length" class="empty">Nenhum usuário encontrado.</p>
-        <div v-for="member in batteryAccounts" :key="member.id" class="admin-project-row"><div><strong>{{ member.name }}</strong><span class="muted small block">{{ member.email }}</span></div><span v-if="member.role === 'admin'" class="subtle-chip">Acesso completo · Administrador</span><div v-else class="battery-access-controls"><label :for="`battery-access-${member.id}`" class="sr-only">Acesso de {{ member.name }}</label><select :id="`battery-access-${member.id}`" :value="batteryDrafts[member.id] ?? member.batteryAccess ?? 'none'" :disabled="!!batteryBusy" @change="batteryDrafts[member.id] = $event.target.value"><option value="none">Sem acesso</option><option value="view">Visualizar</option><option value="edit">Visualizar e editar</option></select><button class="button secondary" :disabled="!!batteryBusy || batteryDrafts[member.id] === undefined || batteryDrafts[member.id] === (member.batteryAccess ?? 'none')" @click="saveAccess(member)">{{ batteryBusy === member.id ? 'Salvando…' : 'Salvar' }}</button></div></div>
+        <div v-for="member in batteryAccounts" :key="member.id" class="admin-project-row"><div><strong>{{ member.name }}</strong><span class="muted small block">{{ member.email }}</span></div><span v-if="member.role === 'admin'" class="subtle-chip">Acesso completo · Administrador</span><div v-else class="battery-access-controls"><label :for="`battery-access-${member.id}`" class="sr-only">Acesso de {{ member.name }}</label><select :id="`battery-access-${member.id}`" :value="batteryDrafts[member.id] ?? member.batteryAccess" :disabled="!!batteryBusy" @change="saveAccess(member, $event.target.value)"><option value="view">Visualizar</option><option value="edit">Visualizar e editar</option></select><button class="icon-button danger-text" :disabled="!!batteryBusy" :aria-label="`Remover acesso de ${member.name} à Bateria`" @click="askRemoveBatteryUser(member)"><Icon name="trash" :size="18"/></button></div></div>
       </section>
     </div>
 
+    <Modal v-if="removingBatteryUser" title="Remover acesso à Bateria?" :busy="!!batteryBusy" @close="!batteryBusy && (removingBatteryUser = null)">
+      <p>Deseja remover o acesso de <strong>{{ removingBatteryUser.name }}</strong> à página Bateria? A conta e os pagamentos registrados serão preservados.</p>
+      <p v-if="batteryRemoveError" class="form-error" role="alert">{{ batteryRemoveError }}</p>
+      <div class="modal-actions"><button class="button secondary" :disabled="!!batteryBusy" @click="removingBatteryUser = null">Cancelar</button><button class="button danger" :disabled="!!batteryBusy" @click="removeBatteryUser">{{ batteryBusy ? 'Removendo…' : 'Remover acesso' }}</button></div>
+    </Modal>
     <Modal v-if="addingBatteryUser" title="Adicionar usuário à Bateria" :busy="!!batteryBusy" @close="!batteryBusy && (addingBatteryUser = false)">
       <form class="form-stack" @submit.prevent="addBatteryUser">
         <SearchSelect v-model="batteryUser" label="Usuário" placeholder="Buscar por nome" :options="batteryUserOptions" :disabled="!!batteryBusy"/>

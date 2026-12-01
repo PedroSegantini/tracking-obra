@@ -1,0 +1,13 @@
+.env
+.env.*
+.backups
+.git
+.vercel
+node_modules
+dist
+tests
+scripts
+*.log
+*.pem
+*.key
+*-service-account*.json

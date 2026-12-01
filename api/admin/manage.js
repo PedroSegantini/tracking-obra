@@ -4,12 +4,13 @@ import { manageAdministration } from '../../server/manage-administration.js'
 export function createManagementHandler({ services = adminServices, manage = manageAdministration } = {}) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
     if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'Método não permitido.' }) }
     const bearer = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1]
     if (!bearer) return res.status(401).json({ error: 'Entre na sua conta.' })
     if (!req.headers['content-type']?.includes('application/json')) return res.status(415).json({ error: 'Envie JSON.' })
     let body
-    try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; if (!body || JSON.stringify(body).length > 45000) throw new Error() }
+    try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > 45000) throw new Error() }
     catch { return res.status(400).json({ error: 'Dados inválidos.' }) }
     try {
       const { auth, db } = services()

@@ -189,7 +189,7 @@ export async function logout() {
 }
 export async function resetPassword(email) {
   if (isDemo) throw new Error('Recuperação de senha disponível apenas após conectar o Firebase.')
-  await sendPasswordResetEmail(auth, email.trim())
+  try { await sendPasswordResetEmail(auth, email.trim()) } catch (error) { if (error.code !== 'auth/user-not-found') throw error }
 }
 export async function connectGoogle() {
   if (isDemo) throw new Error('Vinculação disponível após conectar o Firebase.')
@@ -306,7 +306,9 @@ export async function updateBatteryAccess(uid, batteryAccess) {
   const member = store.members.find(item => item.id === uid && item.active === true)
   if (!member) throw new Error('Conta não encontrada.')
   if (member.role === 'admin') throw new Error('Administradores sempre têm acesso completo.')
-  member.batteryAccess = batteryAccess; saveDemo()
+  const previous = member.batteryAccess
+  member.batteryAccess = batteryAccess
+  try { saveDemo() } catch (error) { if (previous === undefined) delete member.batteryAccess; else member.batteryAccess = previous; throw error }
 }
 export async function updateMember(uid, input) {
   requireUIAdmin(); validId(uid)

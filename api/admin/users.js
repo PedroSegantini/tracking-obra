@@ -17,9 +17,9 @@ export default async function handler(req, res) {
     let body
     try {
       body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
-      if (JSON.stringify(body ?? {}).length > 4096) throw new Error('Dados acima do limite.')
-      body = validateUserInput(body)
-    } catch (error) { return res.status(400).json({ error: error.message || 'Dados inválidos.' }) }
+      if (!body || Array.isArray(body) || typeof body !== 'object' || JSON.stringify(body).length > 4096) throw new Error()
+    } catch { return res.status(400).json({ error: 'Dados inválidos.' }) }
+    try { body = validateUserInput(body) } catch (error) { return res.status(400).json({ error: error.message }) }
     const user = await provisionUser({ auth, db, actorUid: token.uid, input: body })
     return res.status(201).json({ user })
   } catch (error) {

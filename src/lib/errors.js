@@ -1,5 +1,7 @@
 export function errorMessage(error) {
   const messages = {
+    'auth/user-not-found': 'E-mail ou senha incorretos.',
+    'auth/invalid-login-credentials': 'E-mail ou senha incorretos.',
     'auth/invalid-credential': 'E-mail ou senha incorretos.',
     'auth/user-disabled': 'Esta conta está desativada.',
     'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
@@ -16,5 +18,7 @@ export function errorMessage(error) {
     'permission-denied': 'Acesso negado. Verifique se sua conta é membro da reforma.',
     'unavailable': 'Serviço indisponível. Verifique sua conexão e tente novamente.',
   }
-  return messages[error?.code] || error?.message || 'Não foi possível concluir a operação.'
+  if (messages[error?.code]) return messages[error.code]
+  if (error?.code || error?.name === 'SyntaxError') return 'Não foi possível concluir a operação. Tente novamente.'
+  return error?.message || 'Não foi possível concluir a operação.'
 }

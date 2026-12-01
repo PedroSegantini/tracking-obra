@@ -9,7 +9,7 @@ export function createPasswordHandler({ services = adminServices, changePassword
     if (!token) return res.status(401).json({ error: 'É necessário entrar na sua conta.' })
     if (!req.headers['content-type']?.includes('application/json')) return res.status(415).json({ error: 'Envie JSON.' })
     let body
-    try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; if (!body || JSON.stringify(body).length > 4096) throw new Error() }
+    try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > 4096) throw new Error() }
     catch { return res.status(400).json({ error: 'Dados inválidos.' }) }
     try {
       const { auth, db } = services()
