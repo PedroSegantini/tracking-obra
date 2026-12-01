@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validatePasswordChange } from '../src/lib/account-security.js'
+import { validatePasswordChange } from '../shared/account-security.js'
 import { changeAccountPassword } from '../server/change-password.js'
 import { sendPasswordChangedEmail } from '../server/password-email.js'
 import { createPasswordHandler } from '../api/account/password.js'

@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { initializeApp, deleteApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
-import { planCompactSchema } from '../server/schema-v3.js'
-import { applySchemaActions } from '../server/schema-migration.js'
+import { planCompactSchema } from '../scripts/migrations/lib/schema-v3.js'
+import { applySchemaActions } from '../scripts/migrations/lib/schema-migration.js'
 test('emulador move IDs e despesas e remove campos atomicamente, sem deixar subcoleções órfãs', async () => {
   if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Execute via emulators:exec.')
   const app = initializeApp({ projectId: 'demo-tracking-v3' }, `v3-${Date.now()}`), db = getFirestore(app)

@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Icon from '../components/Icon.vue'
-import { validatePasswordChange } from '../lib/account-security'
+import { validatePasswordChange } from '../../shared/account-security.js'
 import { errorMessage } from '../lib/errors'
-import { store, connectGoogle, connectPassword, resetPassword, changePassword, logout, attempt, notify } from '../store'
+import { store, connectGoogle, connectPassword, resetPassword, changePassword, logout, attempt, notify } from '../stores/index.js'
 const password = ref(''), confirm = ref(''), busy = ref(false)
 const currentPassword = ref(''), newPassword = ref(''), confirmPassword = ref(''), changeError = ref('')
 const providers = computed(() => store.user?.providerData?.map(p => p.providerId) || [])

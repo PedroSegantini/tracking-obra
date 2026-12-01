@@ -1,5 +1,5 @@
 import { adminServices } from '../server/firebase-admin.js'
-import { INITIAL_CATEGORIES, MAX_CENTS } from '../src/lib/domain.js'
+import { INITIAL_CATEGORIES, MAX_CENTS } from '../shared/domain.js'
 const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim()
 if (!email) throw new Error('Preencha BOOTSTRAP_ADMIN_EMAIL em .env.admin.')
 const budgetCents = Number(process.env.INITIAL_BUDGET_CENTS || 0)
@@ -10,7 +10,7 @@ const categoryRefs = INITIAL_CATEGORIES.map(() => db.collection('categories').do
 await auth.setCustomUserClaims(user.uid, { ...user.customClaims, role: 'admin' })
 await db.runTransaction(async tx => {
   const previous = await tx.get(profile), projects = await tx.get(db.collection('renovations'))
-  if (projects.docs.some(project => project.data().schemaVersion !== 3)) throw new Error('Execute migrate-schema.mjs antes do bootstrap.')
+  if (projects.docs.some(project => project.data().schemaVersion !== 3)) throw new Error('Execute scripts/migrations/migrate-schema.mjs antes do bootstrap.')
   const name = previous.exists ? previous.data().name : process.env.BOOTSTRAP_ADMIN_NAME?.trim() || user.displayName || 'Administrador'
   tx.set(profile, { id: user.uid, name, email: user.email, role: 'admin', active: true }, { merge: true })
   // A repeated bootstrap never adds another renovation or resets its budget.

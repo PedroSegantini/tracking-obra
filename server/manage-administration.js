@@ -1,5 +1,5 @@
 import { requireAdmin } from './create-user.js'
-import { validId, validateMemberEdit, validateRenovationEdit, protectOwnAccount } from '../src/lib/admin-validation.js'
+import { validId, validateMemberEdit, validateRenovationEdit, protectOwnAccount } from '../shared/admin-validation.js'
 export function adminError(status, message) { const error = new Error(message); error.status = status; return error }
 const memberRef = (db, uid) => db.doc(`users/${uid}`)
 async function actorInTransaction(tx, db, actor) {

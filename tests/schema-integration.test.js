@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { initializeApp, deleteApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
-import { planSchemaMigration, planLegacyCleanup, applySchemaActions } from '../server/schema-migration.js'
+import { planSchemaMigration, planLegacyCleanup, applySchemaActions } from '../scripts/migrations/lib/schema-migration.js'
 const projectId = 'demo-tracking-schema'
 test('migração real no emulador é atômica, repetível e preserva despesas', async () => {
   if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Execute apenas via emulators:exec.')

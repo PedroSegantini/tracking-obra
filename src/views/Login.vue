@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import Icon from '../components/Icon.vue'
-import { store, login, loginGoogle, resetPassword, notify } from '../store'
+import { store, login, loginGoogle, resetPassword, notify } from '../stores/index.js'
 import { errorMessage } from '../lib/errors'
 defineProps({ theme: { type: String, default: 'light' } })
 const emit = defineEmits(['toggle-theme'])

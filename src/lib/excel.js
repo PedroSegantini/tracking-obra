@@ -1,4 +1,4 @@
-import { normalizeName, fingerprint, validateExpense, parseMoney, inputMoney, validDate } from './domain.js'
+import { normalizeName, fingerprint, validateExpense, parseMoney, inputMoney, validDate } from '../../shared/domain.js'
 export const HEADERS = ['ID', 'Data', 'Valor total', 'Categoria', 'Pagamento', 'Parcelas', 'Parcelas pagas', 'Descrição']
 const literal = (v) => {
   if (v && typeof v === 'object') throw new Error('Não são aceitas fórmulas, links ou células especiais. Cole somente os valores.')

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateUserInput } from '../src/lib/domain.js'
+import { validateUserInput } from '../shared/domain.js'
 import { requireAdmin, provisionUser } from '../server/create-user.js'
 const input = { name: 'Família', email: 'MEMBRO@example.com', password: 'Senha-long@123' }
 test('cargo padrão é user e campos são validados', () => {

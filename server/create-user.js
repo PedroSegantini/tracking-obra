@@ -1,4 +1,4 @@
-import { validateUserInput } from '../src/lib/domain.js'
+import { validateUserInput } from '../shared/domain.js'
 export function requireAdmin(token, member) {
   if (!token?.uid || token.role !== 'admin' || !member || member.active !== true || member.role !== 'admin') {
     const error = new Error('Apenas administradores ativos podem gerenciar contas e reformas.'); error.status = 403; throw error

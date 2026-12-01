@@ -5,9 +5,9 @@ import Icon from './components/Icon.vue'
 import ExpenseModal from './components/ExpenseModal.vue'
 import RenovationSelector from './components/RenovationSelector.vue'
 import Login from './views/Login.vue'
-import './battery-store'
-import { batteryAccess } from './lib/battery'
-import { store, initSession, logout, openExpense, attempt } from './store'
+import './stores/battery.js'
+import { batteryAccess } from '../shared/battery.js'
+import { store, initSession, logout, openExpense, attempt } from './stores/index.js'
 const route = useRoute(), router = useRouter(), mobileOpen = ref(false)
 const theme = ref(document.documentElement.dataset.theme || 'light')
 const links = computed(() => [ { to: '/', icon: 'dashboard', text: 'Visão geral' }, { to: '/despesas', icon: 'expenses', text: 'Despesas' }, { to: '/configuracoes', icon: 'settings', text: 'Configurações' }, { to: '/conta', icon: 'user', text: 'Minha conta' }, ...(batteryAccess(store.member) !== 'none' ? [{ to: '/bateria', icon: 'battery', text: 'Bateria' }] : []), ...(store.member?.role === 'admin' ? [{ to: '/admin', icon: 'users', text: 'Administração' }] : []) ])

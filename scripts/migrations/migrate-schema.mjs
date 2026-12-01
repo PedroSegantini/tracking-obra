@@ -1,8 +1,8 @@
 import { writeFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { adminServices } from '../server/firebase-admin.js'
-import { applySchemaActions } from '../server/schema-migration.js'
-import { planCompactSchema } from '../server/schema-v3.js'
+import { adminServices } from '../../server/firebase-admin.js'
+import { applySchemaActions } from './lib/schema-migration.js'
+import { planCompactSchema } from './lib/schema-v3.js'
 const args = process.argv.slice(2)
 if (args.some(arg => arg !== '--apply')) throw new Error('Use --apply para executar. Sem ele, apenas simula. A migração v3 move e limpa os documentos atomicamente.')
 const { db } = adminServices()
@@ -11,7 +11,7 @@ const [userSnapshot, projectSnapshot, categorySnapshot] = await Promise.all(['us
 const users = records(userSnapshot), projects = records(projectSnapshot), categories = records(categorySnapshot), expenses = []
 for (const project of projectSnapshot.docs) {
   const collections = await project.ref.listCollections()
-  if (collections.some(collection => collection.id !== 'expenses')) throw new Error('Subcoleções antigas encontradas. Execute primeiro migrate-schema-v2.mjs e sua limpeza.')
+  if (collections.some(collection => collection.id !== 'expenses')) throw new Error('Subcoleções antigas encontradas. Execute primeiro scripts/migrations/migrate-schema-v2.mjs e sua limpeza.')
   expenses.push(...records(await project.ref.collection('expenses').get()).map(record => ({ ...record, renovationId: project.id })))
 }
 const input = { users, projects, categories, expenses }, plan = planCompactSchema(input, collection => db.collection(collection).doc().id)

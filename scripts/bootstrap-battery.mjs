@@ -1,5 +1,5 @@
 import { adminServices } from '../server/firebase-admin.js'
-import { INITIAL_BATTERY_PRICE } from '../src/lib/battery.js'
+import { INITIAL_BATTERY_PRICE } from '../shared/battery.js'
 const { db } = adminServices()
 await db.runTransaction(async tx => {
   const ref = db.doc('batteries/main'), snapshot = await tx.get(ref)

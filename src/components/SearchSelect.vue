@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, useId } from 'vue'
 import Icon from './Icon.vue'
-import { normalizeName } from '../lib/domain'
+import { normalizeName } from '../../shared/domain.js'
 const props = defineProps({ modelValue: { type: String, default: '' }, label: String, placeholder: { type: String, default: 'Buscar e selecionar' }, options: { type: Array, default: () => [] }, disabled: Boolean })
 const emit = defineEmits(['update:modelValue'])
 const id = useId(), root = ref(null), opened = ref(false), search = ref(''), active = ref(0)

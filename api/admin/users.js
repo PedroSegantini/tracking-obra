@@ -1,6 +1,6 @@
 import { adminServices } from '../../server/firebase-admin.js'
 import { requireAdmin, provisionUser } from '../../server/create-user.js'
-import { validateUserInput } from '../../src/lib/domain.js'
+import { validateUserInput } from '../../shared/domain.js'
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Content-Type-Options', 'nosniff')

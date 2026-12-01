@@ -1,7 +1,7 @@
 import { writeFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { adminServices } from '../server/firebase-admin.js'
-import { planSchemaMigration, planLegacyCleanup, applySchemaActions } from '../server/schema-migration.js'
+import { adminServices } from '../../server/firebase-admin.js'
+import { planSchemaMigration, planLegacyCleanup, applySchemaActions } from './lib/schema-migration.js'
 const args = process.argv.slice(2)
 if (args.some(arg => !['--apply', '--cleanup'].includes(arg))) throw new Error('Use --apply para migrar ou --cleanup --apply para remover cópias antigas. Sem --apply, apenas simula.')
 const { db } = adminServices()

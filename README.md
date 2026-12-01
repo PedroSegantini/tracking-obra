@@ -87,3 +87,41 @@ A autenticação usa persistência por sessão da aba. APIs verificam tokens, in
 O build de publicação exige `VITE_APP_MODE=firebase`, emuladores desativados e somente variáveis públicas reconhecidas. A demonstração fica restrita ao servidor local `npm run dev`. O build não gera source maps e bloqueia credenciais privadas identificadas no conteúdo gerado. A publicação aplica Content Security Policy e cabeçalhos de segurança; `.vercelignore` exclui arquivos locais de credenciais e backups.
 
 Para conferir dependências e gerar o build, execute `npm audit` e `npm run build`. As atualizações de código e cabeçalhos só entram em vigor no site após novo deploy; alterações em `firestore.rules` exigem publicação separada das regras.
+
+## Organização do projeto
+
+```text
+src/
+  components/         Componentes reutilizáveis
+  views/              Páginas da aplicação
+  stores/             Estado e operações por responsabilidade
+    auth.js           Sessão, login e segurança da conta
+    renovations.js    Seleção, orçamento e sincronização de reformas
+    expenses.js       Despesas e importação
+    categories.js     Categorias
+    administration.js Contas, vínculos e permissões
+    battery.js        Preço e pagamentos da bateria
+    demo.js           Dados fictícios locais
+    state.js          Estado reativo compartilhado
+    notifications.js  Mensagens da interface
+    references.js     Referências do Firestore
+    index.js          Exportações usadas pelas telas
+  lib/                Integrações e utilitários exclusivos do navegador
+shared/               Cálculos e validações usados pela interface e pelo servidor
+api/                  Endpoints da Vercel
+server/               Implementações exclusivas das APIs
+scripts/              Inicialização, autorização e publicação de regras
+  migrations/         Migrações do banco e seus auxiliares em lib/
+tests/                Testes automatizados do projeto
+public/               Arquivos estáticos públicos
+```
+
+As telas usam `src/stores/index.js`; os módulos internos importam suas dependências diretamente. As regras em `shared/` não dependem de Vue, Firebase ou credenciais. O código em `server/` permanece exclusivo do servidor.
+
+Execute os scripts a partir da raiz do projeto. A migração atual fica em `scripts/migrations/migrate-schema.mjs`; sem `--apply`, o comando apenas simula as alterações:
+
+```sh
+node --env-file=.env.admin scripts/migrations/migrate-schema.mjs
+```
+
+Os scripts `migrate-schema-v2.mjs` e `migrate-memberships.mjs` também ficam em `scripts/migrations/`. Reorganizar os arquivos não executa migrações nem modifica dados no Firebase. Os comandos habituais `npm run dev`, `npm test` e `npm run build` continuam iguais.

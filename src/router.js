@@ -5,8 +5,8 @@ import Settings from './views/Settings.vue'
 import Account from './views/Account.vue'
 import Admin from './views/Admin.vue'
 import Battery from './views/Battery.vue'
-import { batteryAccess } from './lib/battery'
-import { store } from './store'
+import { batteryAccess } from '../shared/battery.js'
+import { store } from './stores/index.js'
 const router = createRouter({ history: createWebHistory(), routes: [
   { path: '/', component: Dashboard, meta: { title: 'Visão geral' } },
   { path: '/despesas', component: Expenses, meta: { title: 'Despesas' } },

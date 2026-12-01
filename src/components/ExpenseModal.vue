@@ -1,8 +1,8 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import Modal from './Modal.vue'
-import { store, saveExpense, notify } from '../store'
-import { parseMoney, inputMoney, today, paidCents, money } from '../lib/domain'
+import { store, saveExpense, notify } from '../stores/index.js'
+import { parseMoney, inputMoney, today, paidCents, money } from '../../shared/domain.js'
 import { errorMessage } from '../lib/errors'
 import { openDatePicker } from '../lib/date-picker'
 const existing = store.editing

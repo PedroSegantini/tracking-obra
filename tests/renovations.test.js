@@ -13,7 +13,7 @@ before(async () => {
   globalThis.localStorage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) }
   cache = await mkdtemp(join(tmpdir(), 'obra-tests-'))
   vite = await createServer({ root: resolve('.'), configFile: false, cacheDir: cache, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } })
-  app = await vite.ssrLoadModule('/src/store.js')
+  app = await vite.ssrLoadModule('/src/stores/index.js')
   assert.equal(app.store.demo, true)
 })
 after(async () => { await vite?.close(); if (cache) await rm(cache, { recursive: true, force: true }); globalThis.localStorage = originalStorage; if (originalMode === undefined) delete process.env.VITE_APP_MODE; else process.env.VITE_APP_MODE = originalMode })

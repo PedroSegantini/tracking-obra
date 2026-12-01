@@ -2,8 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import Icon from '../components/Icon.vue'
 import ExpenseList from '../components/ExpenseList.vue'
-import { store, openExpense, attempt } from '../store'
-import { money, totals, normalizeName } from '../lib/domain'
+import { store, openExpense, attempt } from '../stores/index.js'
+import { money, totals, normalizeName } from '../../shared/domain.js'
 import { downloadWorkbook } from '../lib/excel'
 import { openDatePicker } from '../lib/date-picker'
 const search = ref(''), category = ref(''), method = ref(''), from = ref(''), until = ref(''), page = ref(1), exporting = ref(false)

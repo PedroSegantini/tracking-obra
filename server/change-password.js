@@ -1,4 +1,4 @@
-import { validatePasswordChange } from '../src/lib/account-security.js'
+import { validatePasswordChange } from '../shared/account-security.js'
 import { sendPasswordChangedEmail } from './password-email.js'
 function fail(status, message) { const error = new Error(message); error.status = status; return error }
 async function firebaseRequest(operation, body, apiKey, fetchImpl) {

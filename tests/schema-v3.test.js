@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { planCompactSchema } from '../server/schema-v3.js'
+import { planCompactSchema } from '../scripts/migrations/lib/schema-v3.js'
 const newProject = 'PPPPPPPPPPPPPPPPPPPP', newCategory = 'CCCCCCCCCCCCCCCCCCCC'
 function fixture() {
   return {

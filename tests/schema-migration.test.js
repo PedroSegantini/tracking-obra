@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { planSchemaMigration, planLegacyCleanup } from '../server/schema-migration.js'
+import { planSchemaMigration, planLegacyCleanup } from '../scripts/migrations/lib/schema-migration.js'
 function fixture() {
   return {
     users: [], categories: [],

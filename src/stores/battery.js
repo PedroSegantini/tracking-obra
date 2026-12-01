@@ -1,9 +1,9 @@
 import { reactive, watch } from 'vue'
 import { collection, doc, onSnapshot, updateDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore'
-import { store } from './store'
-import { db, isDemo } from './lib/firebase'
-import { batteryAccess, INITIAL_BATTERY_PRICE, validateBatteryPrice, validateBatteryPayment } from './lib/battery'
-import { errorMessage } from './lib/errors'
+import { store } from './state'
+import { db, isDemo } from '../lib/firebase.js'
+import { batteryAccess, INITIAL_BATTERY_PRICE, validateBatteryPrice, validateBatteryPayment } from '../../shared/battery.js'
+import { errorMessage } from '../lib/errors.js'
 export const battery = reactive({ priceCents: null, payments: [], loading: false, error: '' })
 let stops = [], generation = 0
 const demoKey = 'tracking-obra-battery-v1'

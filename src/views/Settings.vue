@@ -2,8 +2,8 @@
 import { ref, computed, watch } from 'vue'
 import Icon from '../components/Icon.vue'
 import Modal from '../components/Modal.vue'
-import { store, saveBudget, addCategory, toggleCategory, importExpenses, attempt, notify } from '../store'
-import { COLORS, inputMoney, parseMoney, money, dateLabel, fingerprint } from '../lib/domain'
+import { store, saveBudget, addCategory, toggleCategory, importExpenses, attempt, notify } from '../stores/index.js'
+import { COLORS, inputMoney, parseMoney, money, dateLabel, fingerprint } from '../../shared/domain.js'
 import { readWorkbook, downloadWorkbook } from '../lib/excel'
 import { errorMessage } from '../lib/errors'
 const budget = ref(inputMoney(store.budgetCents, true)), name = ref(''), color = ref(COLORS[0]), budgetBusy = ref(false), categoryBusy = ref(false), excelBusy = ref(false), toggling = ref(''), preview = ref(null), fileInput = ref(null)

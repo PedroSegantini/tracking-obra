@@ -2,8 +2,8 @@
 import { ref, computed } from 'vue'
 import Icon from './Icon.vue'
 import Modal from './Modal.vue'
-import { store, openExpense, removeExpense, notify } from '../store'
-import { money, dateLabel, paidCents } from '../lib/domain'
+import { store, openExpense, removeExpense, notify } from '../stores/index.js'
+import { money, dateLabel, paidCents } from '../../shared/domain.js'
 import { errorMessage } from '../lib/errors'
 const props = defineProps({ expenses: Array, compact: Boolean })
 const deleting = ref(null), busy = ref(false), error = ref('')

@@ -3,10 +3,10 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import Icon from '../components/Icon.vue'
 import Modal from '../components/Modal.vue'
 import SearchSelect from '../components/SearchSelect.vue'
-import { store, updateBatteryAccess, watchMembers, createMember, updateMember, removeMember, linkMemberToRenovation, updateRenovation, removeRenovation, logout, notify } from '../store'
-import { validateUserInput } from '../lib/domain'
+import { store, updateBatteryAccess, watchMembers, createMember, updateMember, removeMember, linkMemberToRenovation, updateRenovation, removeRenovation, logout, notify } from '../stores/index.js'
+import { validateUserInput } from '../../shared/domain.js'
 import { errorMessage } from '../lib/errors'
-import { batteryAccess } from '../lib/battery'
+import { batteryAccess } from '../../shared/battery.js'
 const form = reactive({ name: '', email: '', password: '', role: 'user' })
 const busy = ref(false), error = ref(''), modalError = ref('')
 const editingAccount = ref(null), accountDraft = reactive({ name: '', email: '', role: 'user' })

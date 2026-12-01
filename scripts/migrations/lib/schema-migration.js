@@ -3,7 +3,7 @@ const validateId = value => /^[a-zA-Z0-9_-]{1,128}$/.test(value)
 const fieldsEqual = (a, b) => Object.entries(b).every(([key, value]) => isDeepStrictEqual(a[key], value))
 // Pure planning: validation completes before any write to the database.
 export function planSchemaMigration({ users, legacyUsers, projects, categories, legacyCategories }) {
-  if (projects.some(project => project.data.schemaVersion >= 3)) throw new Error('Banco já migrado para v3. Use migrate-schema.mjs; não execute a migração v2.')
+  if (projects.some(project => project.data.schemaVersion >= 3)) throw new Error('Banco já migrado para v3. Use scripts/migrations/migrate-schema.mjs; não execute a migração v2.')
   const actions = [], profiles = new Map(users.map(record => [record.id, record.data]))
   for (const record of legacyUsers) {
     if (!validateId(record.id)) throw new Error('UID legado inválido.')

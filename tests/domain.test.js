@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseMoney, paidCents, totals, validateExpense, validDate, categoryId } from '../src/lib/domain.js'
+import { parseMoney, paidCents, totals, validateExpense, validDate, categoryId } from '../shared/domain.js'
 const expense = (overrides = {}) => ({ amountCents: 120000, date: '2026-10-24', categoryId: 'material', paymentMethod: 'credit', installments: 6, paidInstallments: 2, description: '', ...overrides })
 test('converte reais brasileiros para centavos sem ponto flutuante', () => {
   assert.equal(parseMoney('1.250,50'), 125050); assert.equal(parseMoney('0,01'), 1); assert.equal(parseMoney('R$ 12,5'), 1250)

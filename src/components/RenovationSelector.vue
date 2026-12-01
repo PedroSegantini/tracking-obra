@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import Icon from './Icon.vue'
 import Modal from './Modal.vue'
-import { store, selectRenovation, createRenovation, notify } from '../store'
+import { store, selectRenovation, createRenovation, notify } from '../stores/index.js'
 import { errorMessage } from '../lib/errors'
 const creating = ref(false), name = ref(''), busy = ref(false), error = ref('')
 function change(event) {

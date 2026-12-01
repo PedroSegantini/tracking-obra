@@ -2,8 +2,8 @@
 import { ref, computed } from 'vue'
 import Icon from '../components/Icon.vue'
 import ExpenseList from '../components/ExpenseList.vue'
-import { store, openExpense } from '../store'
-import { money, totals, consideredCents, today } from '../lib/domain'
+import { store, openExpense } from '../stores/index.js'
+import { money, totals, consideredCents, today } from '../../shared/domain.js'
 const mode = ref('total')
 const currentMonth = today().slice(0, 7)
 const sums = computed(() => totals(store.expenses))
