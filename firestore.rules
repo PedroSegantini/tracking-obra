@@ -40,6 +40,27 @@ service cloud.firestore {
         && (d.paymentMethod == 'credit' || (d.installments == 1 && d.paidInstallments == 1))
         && d.description is string && d.description.size() <= 500;
     }
+    function batteryRead() { return isMember() && (isAdmin() || get(memberPath()).data.get('batteryAccess', 'none') in ['view', 'edit']); }
+    function batteryWrite() { return isMember() && (isAdmin() || get(memberPath()).data.get('batteryAccess', 'none') == 'edit'); }
+    function validBatteryPrice(d) { return d.keys().hasOnly(['priceCents']) && d.priceCents is int && d.priceCents > 0 && d.priceCents <= 100000000000; }
+    function validBatteryPayment(d) {
+      return d.keys().hasAll(['amountCents', 'date', 'observation', 'paymentMethod', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+        && d.keys().hasOnly(['amountCents', 'date', 'observation', 'paymentMethod', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+        && d.amountCents is int && d.amountCents > 0 && d.amountCents <= 100000000000
+        && d.date is string && (d.date.matches('^(19|20|21)[0-9]{2}-((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(0[469]|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|1[0-9]|2[0-8]))$') || d.date.matches('^(2000|(19|20|21)(0[48]|[2468][048]|[13579][26]))-02-29$'))
+        && d.observation is string && d.observation.size() <= 500 && d.paymentMethod == 'pix';
+    }
+    match /batteries/{batteryId} {
+      allow read: if batteryId == 'main' && batteryRead();
+      allow update: if batteryId == 'main' && batteryWrite() && validBatteryPrice(request.resource.data);
+      allow create, delete: if false;
+      match /payments/{paymentId} {
+        allow read: if batteryId == 'main' && batteryRead();
+        allow create: if batteryId == 'main' && batteryWrite() && exists(/databases/$(database)/documents/batteries/main) && validBatteryPayment(request.resource.data) && auditCreate(request.resource.data);
+        allow update: if batteryId == 'main' && batteryWrite() && validBatteryPayment(request.resource.data) && auditUpdate(request.resource.data);
+        allow delete: if batteryId == 'main' && batteryWrite();
+      }
+    }
     match /users/{uid} {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();

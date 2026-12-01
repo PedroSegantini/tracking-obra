@@ -299,6 +299,15 @@ async function adminCall(body) {
   if (!response.ok) throw new Error(result.error || 'Não foi possível concluir a operação.')
   return result
 }
+export async function updateBatteryAccess(uid, batteryAccess) {
+  requireUIAdmin(); validId(uid)
+  if (!['none', 'view', 'edit'].includes(batteryAccess)) throw new Error('Permissão inválida.')
+  if (!isDemo) return adminCall({ action: 'battery-access', uid, batteryAccess })
+  const member = store.members.find(item => item.id === uid && item.active === true)
+  if (!member) throw new Error('Conta não encontrada.')
+  if (member.role === 'admin') throw new Error('Administradores sempre têm acesso completo.')
+  member.batteryAccess = batteryAccess; saveDemo()
+}
 export async function updateMember(uid, input) {
   requireUIAdmin(); validId(uid)
   const data = validateMemberEdit(input)

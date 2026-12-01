@@ -126,9 +126,23 @@ export async function deleteRenovation({ db, actor, renovationId }) {
   })
   return { removed: true }
 }
+export async function editBatteryAccess({ db, actor, uid, batteryAccess }) {
+  validId(uid)
+  if (!['none', 'view', 'edit'].includes(batteryAccess)) throw adminError(400, 'Permissão inválida.')
+  await db.runTransaction(async tx => {
+    await actorInTransaction(tx, db, actor)
+    const ref = memberRef(db, uid), snapshot = await tx.get(ref)
+    if (!snapshot.exists || snapshot.data().active !== true) throw adminError(404, 'Conta não encontrada.')
+    if (snapshot.data().role === 'admin') throw adminError(400, 'Administradores sempre têm acesso completo.')
+    if (snapshot.data().editingLock && snapshot.data().editingUntil > Date.now()) throw adminError(409, 'Esta conta está sendo editada. Tente novamente.')
+    tx.update(ref, { batteryAccess })
+  })
+  return { updated: true }
+}
 export async function manageAdministration({ auth, db, actor, body }) {
   const common = { auth, db, actor }
   switch (body.action) {
+    case 'battery-access': return editBatteryAccess({ ...common, uid: body.uid, batteryAccess: body.batteryAccess })
     case 'edit-account': return editAccount({ ...common, uid: body.uid, input: body })
     case 'delete-account': return deleteAccount({ ...common, uid: body.uid })
     case 'link-member': return linkMember({ ...common, uid: body.uid, renovationId: body.renovationId })
